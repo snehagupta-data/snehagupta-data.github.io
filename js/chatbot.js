@@ -36,6 +36,8 @@
 
   var abuseCount = 0;
   var lastMessages = [];
+  var STORAGE_KEY = "sgChatStateV1";
+  var SCRIPT_URL = document.currentScript && document.currentScript.src;
 
   function normalise(q) {
     return " " + q.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim() + " ";
@@ -77,19 +79,22 @@
   }
 
   function build() {
+    var fullPage = !!(document.body && document.body.getAttribute("data-sg-chat") === "full");
     var root = el("div", "sg-chat");
     root.innerHTML =
-      '<div class="sg-chat-tip" id="sgChatTip">Questions about Sneha? Ask me</div>' +
-      '<button type="button" class="sg-chat-bubble" id="sgChatBubble" aria-haspopup="dialog" aria-expanded="false">' +
-        '<span class="sg-chat-bubble-icon" aria-hidden="true">✦</span>Ask Sneha AI' +
-      "</button>" +
-      '<section class="sg-chat-panel" id="sgChatPanel" role="dialog" aria-label="Ask Sneha AI chat" hidden>' +
+      (fullPage ? "" :
+        '<div class="sg-chat-tip" id="sgChatTip">Questions about Sneha? Ask me</div>' +
+        '<button type="button" class="sg-chat-bubble" id="sgChatBubble" aria-haspopup="dialog" aria-expanded="false">' +
+          '<span class="sg-chat-bubble-icon" aria-hidden="true">✦</span>Ask Sneha AI' +
+        "</button>") +
+      '<section class="sg-chat-panel' + (fullPage ? " sg-chat-panel-full" : "") + '" id="sgChatPanel" role="dialog" aria-label="Ask Sneha AI chat"' + (fullPage ? "" : " hidden") + '>' +
         '<header class="sg-chat-head">' +
           '<span class="sg-chat-avatar" aria-hidden="true">SG</span>' +
           '<span class="sg-chat-head-text"><strong>Ask Sneha AI</strong>' +
           '<small><span class="sg-chat-dot" aria-hidden="true"></span>AI assistant · replies instantly</small></span>' +
-          '<button type="button" class="sg-chat-maxbtn" id="sgChatMax" aria-label="Maximize chat" aria-pressed="false" title="Maximize">\u2922</button>' +
-          '<button type="button" class="sg-chat-close" id="sgChatClose" aria-label="Close chat">×</button>' +
+          (fullPage ? "" :
+            '<button type="button" class="sg-chat-maxbtn" id="sgChatMax" aria-label="Open chat in new window" title="Open in new window">\u2197</button>') +
+          '<button type="button" class="sg-chat-close" id="sgChatClose" aria-label="' + (fullPage ? "Close chat window" : "Close chat") + '">×</button>' +
         "</header>" +
         '<div class="sg-chat-body" id="sgChatBody" aria-live="polite"></div>' +
         '<div class="sg-chat-sugg" id="sgChatSugg"></div>' +
@@ -106,12 +111,16 @@
     var body = root.querySelector("#sgChatBody");
     var sugg = root.querySelector("#sgChatSugg");
     var input = root.querySelector("#sgChatInput");
+    var history = [];
+    var currentSugg = DEFAULT_SUGG.slice();
+    var lastAsked = "";
 
     function scrollDown() { body.scrollTop = body.scrollHeight; }
 
-    function addMsg(text, who) {
+    function addMsg(text, who, record) {
       var m = el("div", "sg-chat-msg " + (who === "me" ? "sg-chat-me" : "sg-chat-bot"), text);
       body.appendChild(m);
+      if (record !== false) history.push({ type: "msg", who: who, text: text });
       scrollDown();
       return m;
     }
@@ -132,10 +141,13 @@
       a.rel = "noopener";
       card.appendChild(a);
       body.appendChild(card);
+      history.push({ type: "card", key: key });
       scrollDown();
     }
 
     function setSugg(list, asked) {
+      currentSugg = (list && list.length ? list : DEFAULT_SUGG).slice();
+      lastAsked = asked || "";
       sugg.innerHTML = "";
       var norm = function (t) {
         return t.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
@@ -158,7 +170,7 @@
     function ask(q) {
       if (!q || !q.trim()) return;
       addMsg(q, "me");
-      var typing = addMsg("…", "bot");
+      var typing = addMsg("…", "bot", false);
       typing.classList.add("sg-chat-typing");
       window.setTimeout(function () {
         var r = reply(q);
@@ -167,6 +179,44 @@
         (r.cards || []).forEach(addCard);
         setSugg(r.sugg, q);
       }, 450);
+    }
+
+    function saveState() {
+      try {
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+          history: history,
+          sugg: currentSugg,
+          asked: lastAsked,
+          abuseCount: abuseCount
+        }));
+      } catch (e) { /* storage unavailable: chat still opens fresh */ }
+    }
+
+    function restoreState() {
+      var raw = null;
+      try { raw = window.sessionStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+      if (!raw) return false;
+      var state;
+      try { state = JSON.parse(raw); } catch (e) { return false; }
+      if (!state || !Array.isArray(state.history) || !state.history.length) return false;
+      state.history.forEach(function (item) {
+        if (!item) return;
+        if (item.type === "card") addCard(item.key);
+        else if (item.type === "msg" && typeof item.text === "string") {
+          addMsg(item.text, item.who === "me" ? "me" : "bot");
+        }
+      });
+      if (typeof state.abuseCount === "number") abuseCount = state.abuseCount;
+      setSugg(state.sugg, state.asked || "");
+      scrollDown();
+      return body.children.length > 0;
+    }
+
+    function chatPageUrl() {
+      try {
+        if (SCRIPT_URL) return new URL("../chat.html", SCRIPT_URL).href;
+      } catch (e) { /* fall through */ }
+      return "chat.html";
     }
 
     function openPanel() {
@@ -182,6 +232,14 @@
     }
 
     function closePanel() {
+      if (fullPage) {
+        if (window.opener && !window.opener.closed) {
+          window.close();
+          return;
+        }
+        window.location.href = "./";
+        return;
+      }
       panel.hidden = true;
       bubble.style.display = "";
       bubble.setAttribute("aria-expanded", "false");
@@ -189,16 +247,31 @@
     }
 
     var maxBtn = root.querySelector("#sgChatMax");
-    maxBtn.addEventListener("click", function () {
-      var maxed = panel.classList.toggle("sg-chat-max");
-      maxBtn.setAttribute("aria-pressed", maxed ? "true" : "false");
-      maxBtn.setAttribute("aria-label", maxed ? "Restore chat size" : "Maximize chat");
-      maxBtn.title = maxed ? "Restore" : "Maximize";
-      maxBtn.textContent = maxed ? "\u2921" : "\u2922";
-      scrollDown();
-      input.focus();
-    });
-    bubble.addEventListener("click", openPanel);
+    if (maxBtn) {
+      maxBtn.addEventListener("click", function () {
+        saveState();
+        var w = 560, h = 780;
+        var left = Math.max(0, Math.round(((window.screen.availWidth || w) - w) / 2));
+        var top = Math.max(0, Math.round(((window.screen.availHeight || h) - h) / 2));
+        var features = "popup=yes,width=" + w + ",height=" + h +
+          ",left=" + left + ",top=" + top +
+          ",resizable=yes,scrollbars=yes";
+        var win = null;
+        try { win = window.open(chatPageUrl(), "sgSnehaChat", features); } catch (e) { win = null; }
+        if (win && !win.closed) {
+          win.focus();
+          closePanel();
+          return;
+        }
+        /* Popup blocked: fall back to enlarging the panel on this page. */
+        var maxed = panel.classList.toggle("sg-chat-max");
+        maxBtn.setAttribute("aria-label", maxed ? "Restore chat size" : "Open chat in new window");
+        maxBtn.title = maxed ? "Restore" : "Open in new window";
+        scrollDown();
+        input.focus();
+      });
+    }
+    if (bubble) bubble.addEventListener("click", openPanel);
     root.querySelector("#sgChatClose").addEventListener("click", closePanel);
     root.querySelector("#sgChatSend").addEventListener("click", function () {
       ask(input.value);
@@ -211,10 +284,19 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !panel.hidden) closePanel();
     });
+
+    if (fullPage) {
+      if (!restoreState()) {
+        addMsg("Hi! I'm Sneha's AI assistant. Ask me anything about her work — or tap a question below.", "bot");
+        setSugg(DEFAULT_SUGG);
+      }
+      input.focus();
+    }
   }
 
   /* Exposed for testing only */
   window.__sgChatReply = reply;
+  window.__sgChatStorageKey = STORAGE_KEY;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", build);
