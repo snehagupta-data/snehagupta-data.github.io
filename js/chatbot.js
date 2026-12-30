@@ -88,6 +88,7 @@
           '<span class="sg-chat-avatar" aria-hidden="true">SG</span>' +
           '<span class="sg-chat-head-text"><strong>Ask Sneha AI</strong>' +
           '<small><span class="sg-chat-dot" aria-hidden="true"></span>AI assistant · replies instantly</small></span>' +
+          '<button type="button" class="sg-chat-maxbtn" id="sgChatMax" aria-label="Maximize chat" aria-pressed="false" title="Maximize">\u2922</button>' +
           '<button type="button" class="sg-chat-close" id="sgChatClose" aria-label="Close chat">×</button>' +
         "</header>" +
         '<div class="sg-chat-body" id="sgChatBody" aria-live="polite"></div>' +
@@ -187,6 +188,16 @@
       bubble.focus();
     }
 
+    var maxBtn = root.querySelector("#sgChatMax");
+    maxBtn.addEventListener("click", function () {
+      var maxed = panel.classList.toggle("sg-chat-max");
+      maxBtn.setAttribute("aria-pressed", maxed ? "true" : "false");
+      maxBtn.setAttribute("aria-label", maxed ? "Restore chat size" : "Maximize chat");
+      maxBtn.title = maxed ? "Restore" : "Maximize";
+      maxBtn.textContent = maxed ? "\u2921" : "\u2922";
+      scrollDown();
+      input.focus();
+    });
     bubble.addEventListener("click", openPanel);
     root.querySelector("#sgChatClose").addEventListener("click", closePanel);
     root.querySelector("#sgChatSend").addEventListener("click", function () {

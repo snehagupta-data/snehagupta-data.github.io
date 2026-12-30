@@ -11,13 +11,13 @@
 .sg-chat-tip {
   position: fixed;
   right: 20px;
-  bottom: 88px;
+  bottom: 96px;
   z-index: 999;
   background: var(--surface, #0d2340);
   border: 1px solid var(--gold, #f4b400);
   border-radius: var(--radius, 14px);
   padding: 8px 14px;
-  font-size: 0.85rem;
+  font-size: 0.97rem;
   color: var(--text, #ffffff);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
@@ -35,10 +35,10 @@
   background: linear-gradient(135deg, #12315e, var(--navy, #0b1f3a));
   color: var(--text, #ffffff);
   border-radius: 999px;
-  padding: 11px 18px 11px 11px;
+  padding: 13px 22px 13px 13px;
   font-family: var(--font-display, "Space Grotesk", "Inter", sans-serif);
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1.02rem;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
@@ -49,14 +49,14 @@
 }
 
 .sg-chat-bubble-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--gold, #f4b400);
   color: #111111;
   display: grid;
   place-items: center;
-  font-size: 1rem;
+  font-size: 1.1rem;
   flex: none;
 }
 
@@ -65,8 +65,9 @@
   right: 20px;
   bottom: 20px;
   z-index: 1001;
-  width: min(420px, calc(100vw - 24px));
-  height: min(600px, calc(100dvh - 32px));
+  width: min(500px, calc(100vw - 24px));
+  height: min(720px, calc(100dvh - 24px));
+  transition: width 0.25s ease, height 0.25s ease;
   display: flex;
   flex-direction: column;
   border-radius: 18px;
@@ -74,6 +75,11 @@
   border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
   background: var(--navy, #0b1f3a);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.sg-chat-panel.sg-chat-max {
+  width: min(680px, calc(100vw - 24px));
+  height: calc(100dvh - 24px);
 }
 
 .sg-chat-panel[hidden] {
@@ -84,14 +90,14 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 16px 18px;
+  padding: 18px 20px;
   background: linear-gradient(135deg, var(--surface, #0d2340), var(--navy, #0b1f3a));
   border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.1));
 }
 
 .sg-chat-avatar {
-  width: 46px;
-  height: 46px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background: var(--gold, #f4b400);
   color: #111111;
@@ -106,12 +112,12 @@
 .sg-chat-head-text strong {
   display: block;
   font-family: var(--font-display, "Space Grotesk", "Inter", sans-serif);
-  font-size: 1.06rem;
+  font-size: 1.19rem;
   line-height: 1.25;
 }
 
 .sg-chat-head-text small {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   color: var(--muted, rgba(255, 255, 255, 0.68));
 }
 
@@ -124,12 +130,26 @@
   margin-right: 6px;
 }
 
-.sg-chat-close {
+.sg-chat-maxbtn {
   margin-left: auto;
   background: transparent;
   border: 0;
+  color: var(--muted, rgba(255, 255, 255, 0.68));
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+
+.sg-chat-maxbtn:hover {
+  color: var(--gold, #f4b400);
+}
+
+.sg-chat-close {
+  background: transparent;
+  border: 0;
   color: var(--text, #ffffff);
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   line-height: 1;
   cursor: pointer;
   padding: 4px 6px;
@@ -142,7 +162,7 @@
 .sg-chat-body {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 18px;
   background: var(--bg, #08172b);
   scrollbar-width: thin;
   scrollbar-color: rgba(244, 180, 0, 0.45) var(--bg, #08172b);
@@ -168,11 +188,11 @@
 
 .sg-chat-msg {
   max-width: 87%;
-  padding: 12px 15px;
+  padding: 13px 17px;
   border-radius: 16px;
   margin: 0 0 10px;
-  font-size: 0.97rem;
-  line-height: 1.55;
+  font-size: 1.03rem;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -197,8 +217,8 @@
 .sg-chat-card {
   border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
   border-radius: var(--radius, 14px);
-  padding: 15px;
-  margin: 0 0 10px;
+  padding: 17px;
+  margin: 0 0 12px;
   max-width: 94%;
   background: var(--surface, #0d2340);
 }
@@ -214,7 +234,7 @@
 .sg-chat-card h4 {
   margin: 4px 0 6px;
   font-family: var(--font-display, "Space Grotesk", "Inter", sans-serif);
-  font-size: 1.06rem;
+  font-size: 1.13rem;
 }
 
 .sg-chat-card p {
@@ -231,8 +251,8 @@
 }
 
 .sg-chat-chip {
-  font-size: 0.78rem;
-  padding: 4px 10px;
+  font-size: 0.83rem;
+  padding: 5px 11px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
@@ -241,7 +261,7 @@
 .sg-chat-card a {
   display: inline-block;
   margin-top: 11px;
-  font-size: 0.94rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--gold, #f4b400);
   text-decoration: none;
@@ -252,7 +272,7 @@
 }
 
 .sg-chat-sugg {
-  padding: 12px 14px 2px;
+  padding: 13px 16px 2px;
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
@@ -264,9 +284,9 @@
   background: transparent;
   color: var(--text, #ffffff);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 10px 16px;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.94rem;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -279,7 +299,7 @@
 .sg-chat-row {
   display: flex;
   gap: 8px;
-  padding: 14px;
+  padding: 16px;
   background: var(--navy, #0b1f3a);
 }
 
@@ -288,9 +308,9 @@
   min-width: 0;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
   border-radius: 999px;
-  padding: 12px 16px;
+  padding: 14px 18px;
   font-family: inherit;
-  font-size: 0.94rem;
+  font-size: 1rem;
   background: var(--bg, #08172b);
   color: var(--text, #ffffff);
   outline: none;
@@ -303,8 +323,8 @@
 .sg-chat-row button {
   border: 0;
   border-radius: 999px;
-  padding: 0 21px;
-  font-size: 0.95rem;
+  padding: 0 26px;
+  font-size: 1.02rem;
   background: var(--gold, #f4b400);
   color: #111111;
   font-family: var(--font-display, "Space Grotesk", "Inter", sans-serif);
@@ -317,7 +337,11 @@
     right: 12px;
     bottom: 12px;
     width: calc(100vw - 24px);
-    height: min(620px, calc(100dvh - 24px));
+    height: min(720px, calc(100dvh - 24px));
+  }
+
+  .sg-chat-maxbtn {
+    display: none;
   }
 
   .sg-chat-bubble {
@@ -327,12 +351,13 @@
 
   .sg-chat-tip {
     right: 14px;
-    bottom: 80px;
+    bottom: 88px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-chat-bubble {
+  .sg-chat-bubble,
+  .sg-chat-panel {
     transition: none;
   }
 }
