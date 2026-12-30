@@ -1,4 +1,4 @@
-/* Ask Sneha AI — portfolio chatbot.
+/* Ask my AI — portfolio chatbot.
    Colours and fonts use the site's own variables from css/style.css
    (--bg #08172b, --navy #0b1f3a, --surface #0d2340, --gold #f4b400,
    --font-body Inter, --font-display Space Grotesk, --radius 14px). */
@@ -123,6 +123,18 @@
   border-radius: 50%;
   background: var(--green, #3ecf8e);
   margin-right: 6px;
+  animation: sg-chat-dot-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sg-chat-dot-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.55);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 5px rgba(62, 207, 142, 0);
+  }
 }
 
 .sg-chat-close {
@@ -337,6 +349,10 @@
   .sg-chat-bubble,
   .sg-chat-panel {
     transition: none;
+  }
+
+  .sg-chat-dot {
+    animation: none;
   }
 }
 

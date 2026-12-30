@@ -1,4 +1,4 @@
-/* Ask Sneha AI — no-API portfolio chatbot.
+/* Ask my AI — no-API portfolio chatbot.
    Answers come only from Sneha's approved Q&A (139 questions, 30 Dec 2026).
    Keyword matching in the browser; no data leaves the page. */
 (function () {
@@ -81,12 +81,12 @@
     root.innerHTML =
       '<div class="sg-chat-tip" id="sgChatTip">Questions about Sneha? Ask me</div>' +
       '<button type="button" class="sg-chat-bubble" id="sgChatBubble" aria-haspopup="dialog" aria-expanded="false">' +
-        '<span class="sg-chat-bubble-icon" aria-hidden="true">✦</span>Ask Sneha AI' +
+        '<span class="sg-chat-bubble-icon" aria-hidden="true">✦</span>Ask my AI' +
       "</button>" +
-      '<section class="sg-chat-panel" id="sgChatPanel" role="dialog" aria-label="Ask Sneha AI chat" hidden>' +
+      '<section class="sg-chat-panel" id="sgChatPanel" role="dialog" aria-label="Ask my AI chat" hidden>' +
         '<header class="sg-chat-head">' +
           '<span class="sg-chat-avatar" aria-hidden="true">SG</span>' +
-          '<span class="sg-chat-head-text"><strong>Ask Sneha AI</strong>' +
+          '<span class="sg-chat-head-text"><strong>Ask my AI</strong>' +
           '<small><span class="sg-chat-dot" aria-hidden="true"></span>AI assistant · replies instantly</small></span>' +
           '<button type="button" class="sg-chat-close" id="sgChatClose" aria-label="Close chat">×</button>' +
         "</header>" +
