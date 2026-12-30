@@ -134,9 +134,19 @@
       scrollDown();
     }
 
-    function setSugg(list) {
+    function setSugg(list, asked) {
       sugg.innerHTML = "";
-      (list && list.length ? list : DEFAULT_SUGG).forEach(function (q) {
+      var norm = function (t) {
+        return t.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+      };
+      var askedNorm = asked ? norm(asked) : "";
+      var items = (list && list.length ? list : DEFAULT_SUGG).filter(function (q) {
+        return norm(q) !== askedNorm;
+      });
+      if (!items.length) {
+        items = DEFAULT_SUGG.filter(function (q) { return norm(q) !== askedNorm; });
+      }
+      items.forEach(function (q) {
         var b = el("button", "", q);
         b.type = "button";
         b.addEventListener("click", function () { ask(q); });
@@ -154,7 +164,7 @@
         typing.remove();
         addMsg(r.t, "bot");
         (r.cards || []).forEach(addCard);
-        setSugg(r.sugg);
+        setSugg(r.sugg, q);
       }, 450);
     }
 
